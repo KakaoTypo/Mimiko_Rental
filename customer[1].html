@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mimiko Camera Rental System — Customer Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar no-print">
+    <div class="nav-inner">
+      <a href="customer.html" class="brand">
+        <span class="brand-icon">📷</span>
+        <span>Mimiko Camera Rental System</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Portal Switcher">
+        <a href="customer.html" class="nav-link active">Customer View</a>
+        <a href="admin.html" class="nav-link">Admin View</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span id="session-badge" class="session-pill"></span>
+        <button id="btn-open-login" class="btn btn-secondary btn-sm">Sign In</button>
+        <button id="btn-open-register" class="btn btn-primary btn-sm">Register</button>
+        <button id="btn-logout" class="btn btn-secondary btn-sm hidden">Logout</button>
+        <button id="btn-reset-demo" class="btn btn-ghost btn-sm" title="Restore original demo data">Reset Demo Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header no-print">
+      <div>
+        <h1>Customer Camera Rental Portal</h1>
+        <p>Browse cinema, mirrorless, and DSLR kits, book add-on gear, and manage your rental receipts.</p>
+      </div>
+    </div>
+
+    <div class="subtabs no-print" role="tablist">
+      <button class="subtab-btn active" data-tab="browse">Browse Cameras</button>
+      <button class="subtab-btn" data-tab="rentals">My Rentals (<span id="my-rentals-count">0</span>)</button>
+      <button class="subtab-btn" data-tab="profile">Account &amp; Profile</button>
+    </div>
+
+    <!-- TAB 1: BROWSE CAMERAS -->
+    <section id="tab-browse">
+      <div class="card mb-2">
+        <div class="filter-bar" style="margin-bottom:0;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-search">Search Gear</label>
+            <input type="text" id="filter-search" placeholder="e.g. Sony A7, RED, 4K..." />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-category">Category</label>
+            <select id="filter-category">
+              <option value="ALL">All Categories</option>
+              <option value="Mirrorless">Mirrorless</option>
+              <option value="DSLR">DSLR</option>
+              <option value="Cinema/Action">Cinema/Action</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-brand">Brand</label>
+            <select id="filter-brand">
+              <option value="ALL">All Brands</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-availability">Availability</label>
+            <select id="filter-availability">
+              <option value="ALL">All Statuses</option>
+              <option value="AVAILABLE">In Stock Only</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="filter-max-price">Max Daily Rate (RM)</label>
+            <input type="number" id="filter-max-price" min="0" placeholder="Any price" />
+          </div>
+        </div>
+      </div>
+
+      <div id="camera-grid" class="camera-grid"></div>
+    </section>
+
+    <!-- TAB 2: MY RENTALS -->
+    <section id="tab-rentals" class="hidden">
+      <div id="rentals-guest-notice" class="card hidden">
+        <h3>Sign in to view your rentals</h3>
+        <p class="text-muted mt-1 mb-2">Log in with your customer account or use the quick demo customer login to inspect active, upcoming, and past rentals.</p>
+        <button class="btn btn-primary" id="btn-notice-login">Sign In Now</button>
+      </div>
+
+      <div id="rentals-content">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Camera &amp; Add-ons</th>
+                <th>Rental Dates</th>
+                <th>Fulfillment</th>
+                <th>Total &amp; Payment</th>
+                <th>Rental Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customer-rentals-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CUSTOMER ACCOUNT & REGISTER -->
+    <section id="tab-profile" class="hidden">
+      <div class="card" style="max-width:620px;">
+        <div id="profile-logged-in"></div>
+        <div id="profile-logged-out" class="hidden">
+          <h2>Create a Customer Account</h2>
+          <p class="text-muted text-sm mb-2">Register below to book cameras, download agreements, and submit gear reviews.</p>
+          <form id="inline-register-form">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" name="fullName" required placeholder="e.g. Aisyah Rahman" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" name="email" required placeholder="aisyah@example.com" />
+              </div>
+              <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" name="phone" required placeholder="+60 12-345 6789" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Password *</label>
+                <input type="password" name="password" required minlength="4" placeholder="Create password" />
+              </div>
+              <div class="form-group">
+                <label>ID / Driver's License No. *</label>
+                <input type="text" name="idNumber" required placeholder="e.g. 980512-10-4321" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Register &amp; Sign In</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: LOGIN -->
+  <div id="modal-login" class="modal-backdrop">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>Customer Sign In</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-login">✕</button>
+      </div>
+      <form id="login-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="login-email" required placeholder="maya.lin@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••" />
+          </div>
+          <button type="button" id="btn-fill-demo" class="btn btn-secondary btn-sm" style="width:100%;">Fill Demo Customer (Maya Lin)</button>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-login">Cancel</button>
+          <button type="submit" class="btn btn-primary">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTER -->
+  <div id="modal-register" class="modal-backdrop">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <h3>Register Customer Account</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-register">✕</button>
+      </div>
+      <form id="modal-register-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="fullName" required placeholder="Full legal name" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email *</label>
+              <input type="email" name="email" required placeholder="name@example.com" />
+            </div>
+            <div class="form-group">
+              <label>Phone *</label>
+              <input type="tel" name="phone" required placeholder="+60 12-000 0000" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Password *</label>
+              <input type="password" name="password" required minlength="4" />
+            </div>
+            <div class="form-group">
+              <label>IC / Driver's License Number *</label>
+              <input type="text" name="idNumber" required placeholder="Required for deposit verification" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-register">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CAMERA DETAILS -->
+  <div id="modal-camera-detail" class="modal-backdrop">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="detail-cam-title">Camera Details</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-camera-detail">✕</button>
+      </div>
+      <div class="modal-body" id="detail-cam-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-camera-detail">Close</button>
+        <button type="button" class="btn btn-primary" id="btn-detail-book">Book This Camera</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MAKE RENTAL -->
+  <div id="modal-booking" class="modal-backdrop">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Make a Camera Rental</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-booking">✕</button>
+      </div>
+      <form id="booking-form">
+        <div class="modal-body">
+          <input type="hidden" id="booking-camera-id" />
+          <div id="booking-camera-summary" class="card mb-2" style="background:var(--surface-muted);"></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="booking-start">Start Date *</label>
+              <input type="date" id="booking-start" required />
+            </div>
+            <div class="form-group">
+              <label for="booking-end">End Date *</label>
+              <input type="date" id="booking-end" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Optional Add-On Accessories (Charged per Day)</label>
+            <div id="booking-addons-list" class="addon-list"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="booking-fulfillment">Fulfillment Method *</label>
+              <select id="booking-fulfillment">
+                <option value="Store Pickup">Store Pickup (Free — Shah Alam Flagship)</option>
+                <option value="Delivery">Courier Delivery (+RM 25.00 Klang Valley)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="booking-notes">Pickup / Delivery Notes</label>
+              <input type="text" id="booking-notes" placeholder="e.g. Preferred pickup slot or gate code" />
+            </div>
+          </div>
+
+          <div id="booking-address-wrap" class="form-group hidden">
+            <label for="booking-address">Delivery Street Address *</label>
+            <input type="text" id="booking-address" placeholder="Full delivery address in Klang Valley" />
+          </div>
+
+          <div class="price-box" id="booking-price-summary"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-booking">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Rental Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RENTAL AGREEMENT & RECEIPT -->
+  <div id="modal-document" class="modal-backdrop">
+    <div class="modal modal-lg">
+      <div class="modal-header no-print">
+        <h3>Rental Agreement &amp; Booking Receipt</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-document">✕</button>
+      </div>
+      <div class="modal-body" id="printable-receipt"></div>
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-document">Close</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print Document</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SUBMIT REVIEW -->
+  <div id="modal-review" class="modal-backdrop">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>Submit Camera Review</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-review">✕</button>
+      </div>
+      <form id="review-form">
+        <div class="modal-body">
+          <input type="hidden" id="review-camera-id" />
+          <p id="review-camera-name" class="fw-bold mb-1"></p>
+          <div class="form-group">
+            <label for="review-rating">Star Rating (1–5) *</label>
+            <select id="review-rating" required>
+              <option value="5">★★★★★ (5 - Excellent)</option>
+              <option value="4">★★★★☆ (4 - Very Good)</option>
+              <option value="3">★★★☆☆ (3 - Good)</option>
+              <option value="2">★★☆☆☆ (2 - Fair)</option>
+              <option value="1">★☆☆☆☆ (1 - Poor)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="review-comment">Your Review *</label>
+            <textarea id="review-comment" rows="4" required placeholder="Share your experience with gear condition, battery life, and image quality..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-review">Cancel</button>
+          <button type="submit" class="btn btn-primary">Post Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="customer.js"></script>
+</body>
+</html>

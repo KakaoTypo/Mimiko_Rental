@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mimiko Camera Rental System — Admin Operations</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="admin.html" class="brand">
+        <span class="brand-icon">📷</span>
+        <span>Mimiko Camera Rental System</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Portal Switcher">
+        <a href="customer.html" class="nav-link">Customer View</a>
+        <a href="admin.html" class="nav-link active">Admin View</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="session-pill"><span class="dot admin"></span> Admin Operations Mode</span>
+        <button id="btn-reset-demo" class="btn btn-ghost btn-sm" title="Restore original demo data">Reset Demo Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Admin Operations &amp; Fleet Control</h1>
+        <p>Verify payments, dispatch deliveries, execute counter pickups/returns, process refunds, and manage inventory.</p>
+      </div>
+    </div>
+
+    <div id="admin-kpis" class="kpi-grid"></div>
+
+    <div class="subtabs" role="tablist">
+      <button class="subtab-btn active" data-tab="rentals">Manage Rentals &amp; Payments</button>
+      <button class="subtab-btn" data-tab="delivery">Manage Delivery Queue</button>
+      <button class="subtab-btn" data-tab="cameras">Manage Cameras</button>
+      <button class="subtab-btn" data-tab="accessories">Manage Accessories</button>
+    </div>
+
+    <!-- TAB 1: MANAGE RENTALS (VERIFY PAYMENT, APPROVE, PICKUP, RETURN, REFUND) -->
+    <section id="tab-rentals">
+      <div class="card mb-2">
+        <div class="filter-bar" style="margin-bottom:0;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="admin-rental-search">Search Bookings</label>
+            <input type="text" id="admin-rental-search" placeholder="Booking ID, customer, camera..." />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="admin-rental-status">Rental Status</label>
+            <select id="admin-rental-status">
+              <option value="ALL">All Rental Statuses</option>
+              <option value="Pending Payment Verification">Pending Payment Verification</option>
+              <option value="Approved">Approved</option>
+              <option value="Ready for Pickup">Ready for Pickup</option>
+              <option value="Picked Up / Active">Picked Up / Active</option>
+              <option value="Returned / Completed">Returned / Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="admin-payment-filter">Payment Status</label>
+            <select id="admin-payment-filter">
+              <option value="ALL">All Payments</option>
+              <option value="Unpaid / Pending">Unpaid / Pending</option>
+              <option value="Verified">Verified</option>
+              <option value="Flagged / Rejected">Flagged / Rejected</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking &amp; Customer</th>
+              <th>Equipment &amp; Dates</th>
+              <th>Payment Verification</th>
+              <th>Rental Lifecycle</th>
+              <th>Refund Status</th>
+              <th>Operations &amp; Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-rentals-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: MANAGE DELIVERY -->
+    <section id="tab-delivery" class="hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Customer</th>
+              <th>Gear</th>
+              <th>Fulfillment Type</th>
+              <th>Address &amp; Instructions</th>
+              <th>Delivery Status</th>
+              <th>Update Dispatch</th>
+            </tr>
+          </thead>
+          <tbody id="admin-delivery-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: MANAGE CAMERAS -->
+    <section id="tab-cameras" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3>Camera Fleet Inventory</h3>
+        <button id="btn-add-camera" class="btn btn-primary">+ Add New Camera</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID &amp; Model</th>
+              <th>Brand / Category</th>
+              <th>Daily Rate</th>
+              <th>Deposit</th>
+              <th>Stock (Avail / Total)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-cameras-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: MANAGE ACCESSORIES -->
+    <section id="tab-accessories" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3>Add-On Accessories Catalog</h3>
+        <button id="btn-add-accessory" class="btn btn-primary">+ Add New Accessory</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID &amp; Accessory Name</th>
+              <th>Category</th>
+              <th>Daily Rate</th>
+              <th>Stock</th>
+              <th>Catalog Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-accessories-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: INSPECT RENTAL DETAILS -->
+  <div id="modal-inspect-rental" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Rental Inspection Details</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-inspect-rental">✕</button>
+      </div>
+      <div class="modal-body" id="inspect-rental-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="modal-inspect-rental">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERFORM RETURN -->
+  <div id="modal-return" class="modal-backdrop">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>Perform Equipment Return Check-In</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-return">✕</button>
+      </div>
+      <form id="return-form">
+        <div class="modal-body">
+          <input type="hidden" id="return-rental-id" />
+          <p class="text-sm text-muted mb-2">Confirming return will restore camera and accessory inventory counts and mark the rental completed.</p>
+          <div class="form-group">
+            <label for="return-notes">Condition &amp; Inspection Notes</label>
+            <textarea id="return-notes" rows="3" placeholder="e.g. Sensor clean, all batteries & chargers accounted for, returned on time."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-return">Cancel</button>
+          <button type="submit" class="btn btn-success">Complete Return &amp; Restore Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PROCESS REFUND -->
+  <div id="modal-refund" class="modal-backdrop">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3>Process Customer Refund</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-refund">✕</button>
+      </div>
+      <form id="refund-form">
+        <div class="modal-body">
+          <input type="hidden" id="refund-rental-id" />
+          <div id="refund-summary" class="card mb-2" style="background:var(--surface-muted);"></div>
+          <div class="form-group">
+            <label for="refund-type">Refund Type *</label>
+            <select id="refund-type">
+              <option value="Deposit Refunded">Security Deposit Refund</option>
+              <option value="Full Refund">Full Booking + Deposit Refund</option>
+              <option value="Partial Refund">Partial Adjustment Refund</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="refund-amount">Refund Amount (RM) *</label>
+            <input type="number" id="refund-amount" step="0.01" min="0" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-refund">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Refund</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT CAMERA -->
+  <div id="modal-camera-crud" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="camera-crud-title">Add Camera</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-camera-crud">✕</button>
+      </div>
+      <form id="camera-crud-form">
+        <div class="modal-body">
+          <input type="hidden" id="cam-crud-id" />
+          <div class="form-row">
+            <div class="form-group">
+              <label>Camera Model Name *</label>
+              <input type="text" id="cam-crud-name" required placeholder="e.g. Fujifilm X-H2S" />
+            </div>
+            <div class="form-group">
+              <label>Brand *</label>
+              <input type="text" id="cam-crud-brand" required placeholder="e.g. Fujifilm" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="cam-crud-category">
+                <option value="Mirrorless">Mirrorless</option>
+                <option value="DSLR">DSLR</option>
+                <option value="Cinema/Action">Cinema/Action</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Daily Rate (RM) *</label>
+              <input type="number" id="cam-crud-rate" min="1" step="1" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Deposit (RM) *</label>
+              <input type="number" id="cam-crud-deposit" min="0" step="1" required />
+            </div>
+            <div class="form-group">
+              <label>Total Stock *</label>
+              <input type="number" id="cam-crud-total" min="1" required />
+            </div>
+            <div class="form-group">
+              <label>Available Stock *</label>
+              <input type="number" id="cam-crud-avail" min="0" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Key Specifications *</label>
+            <input type="text" id="cam-crud-specs" required placeholder="Sensor, resolution, video frame rates..." />
+          </div>
+          <div class="form-group">
+            <label>Included Kit Items (comma-separated) *</label>
+            <input type="text" id="cam-crud-included" required placeholder="Body, Kit Lens, 2x Batteries, Charger, Case" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-camera-crud">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Camera</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT ACCESSORY -->
+  <div id="modal-accessory-crud" class="modal-backdrop">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 id="acc-crud-title">Add Accessory</h3>
+        <button class="btn btn-ghost btn-sm" data-close-modal="modal-accessory-crud">✕</button>
+      </div>
+      <form id="accessory-crud-form">
+        <div class="modal-body">
+          <input type="hidden" id="acc-crud-id" />
+          <div class="form-group">
+            <label>Accessory Name *</label>
+            <input type="text" id="acc-crud-name" required placeholder="e.g. Sigma 24-70mm f/2.8 DG DN" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="acc-crud-category">
+                <option value="Lenses">Lenses</option>
+                <option value="Gimbals">Gimbals</option>
+                <option value="Tripods">Tripods</option>
+                <option value="SD Cards">SD Cards</option>
+                <option value="Lighting">Lighting</option>
+                <option value="Audio">Audio</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Daily Rate (RM) *</label>
+              <input type="number" id="acc-crud-rate" min="1" step="1" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Stock Count *</label>
+              <input type="number" id="acc-crud-stock" min="0" required />
+            </div>
+            <div class="form-group">
+              <label>Catalog Visibility</label>
+              <select id="acc-crud-active">
+                <option value="true">Active (Visible to Customers)</option>
+                <option value="false">Inactive (Hidden)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-accessory-crud">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Accessory</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
